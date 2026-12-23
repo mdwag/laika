@@ -306,11 +306,24 @@ const py=y-r*0.12,pr=r*0.42;dot(x,py,pr*1.2,'#455A64');dot(x,py,pr,'#81D4FA');
 ell(x-pr*0.78,py-pr*0.37,pr*0.2,pr*0.47,'#4E342E');ell(x+pr*0.78,py-pr*0.37,pr*0.2,pr*0.47,'#4E342E');
 dot(x,py+pr*0.05,pr*0.72,'#D7A86E');ell(x,py+pr*0.35,pr*0.34,pr*0.25,'#F3E0C2');dot(x,py+pr*0.18,pr*0.12,'#212121');dot(x-pr*0.28,py-pr*0.18,pr*0.09,'#212121');dot(x+pr*0.28,py-pr*0.18,pr*0.09,'#212121');
 g.fillStyle='#EF5350';g.beginPath();g.arc(x-r*0.85,y+r*0.6,r*0.12,0,7);g.arc(x+r*0.85,y+r*0.6,r*0.12,0,7);g.fill();g.globalAlpha=1;}
-function portrait(cx,cy,r,t){const flap=Math.sin(t*3)*6*Math.PI/180;
-dot(cx,cy,r*1.28,'#ECEFF1');g.strokeStyle='#90A4AE';g.lineWidth=r*0.07;g.beginPath();g.arc(cx,cy,r*1.28,0,7);g.stroke();dot(cx,cy,r*1.05,'#81D4FA');
-for(const s of[-1,1]){g.save();g.translate(cx+s*r*0.62,cy-r*0.55);g.rotate(s*(18*Math.PI/180+flap));ell(0,r*0.42,r*0.2,r*0.47,'#4E342E');g.restore();}
-dot(cx,cy+r*0.05,r*0.74,'#D7A86E');ell(cx,cy+r*0.38,r*0.36,r*0.26,'#F3E0C2');ell(cx,cy+r*0.59,r*0.1,r*0.13,'#F48FB1');ell(cx,cy+r*0.23,r*0.13,r*0.09,'#212121');
-const blink=(t%3.2)>3.05;for(const s of[-1,1]){const ex=cx+s*r*0.3,ey=cy-r*0.18;if(blink){g.strokeStyle='#212121';g.lineWidth=r*0.05;g.beginPath();g.moveTo(ex-r*0.1,ey);g.lineTo(ex+r*0.1,ey);g.stroke();}else{dot(ex,ey,r*0.1,'#212121');dot(ex+r*0.03,ey-r*0.03,r*0.035,'#fff');}}
+function portrait(cx,cy,r,t){const flap=Math.sin(t*3)*5*Math.PI/180,pant=0.5+0.5*Math.sin(t*6);
+dot(cx,cy,r*1.28,'#ECEFF1');g.strokeStyle='#90A4AE';g.lineWidth=r*0.07;g.beginPath();g.arc(cx,cy,r*1.28,0,7);g.stroke();
+const bgG=g.createRadialGradient(cx-r*0.3,cy-r*0.4,r*0.1,cx,cy,r*1.05);bgG.addColorStop(0,'#3F5FA8');bgG.addColorStop(1,'#16224A');g.fillStyle=bgG;g.beginPath();g.arc(cx,cy,r*1.05,0,7);g.fill();
+g.save();g.beginPath();g.arc(cx,cy,r*1.05,0,7);g.clip();
+for(const q of[[-0.8,-0.5],[0.85,-0.2],[-0.7,0.4],[0.75,0.6]])dot(cx+q[0]*r,cy+q[1]*r,r*0.035,'rgba(255,255,255,0.8)');
+ell(cx,cy+r*1.0,r*0.85,r*0.5,'#F7F1E6');ell(cx,cy+r*0.86,r*0.58,r*0.13,'#D32F2F');tri(cx-r*0.08,cy+r*0.9,cx-r*0.3,cy+r*1.12,cx+r*0.1,cy+r*1.08,'#B71C1C');
+for(const s of[-1,1]){g.save();g.translate(cx+s*r*0.5,cy-r*0.46);g.rotate(s*(0.28+flap));tri(-r*0.3,r*0.3,r*0.3,r*0.3,0,-r*0.72,'#8D6A4A');tri(-r*0.16,r*0.24,r*0.16,r*0.24,0,-r*0.42,'#F4B6B6');g.restore();}
+ell(cx,cy+r*0.05,r*0.8,r*0.72,'#C99A64');for(const s of[-1,1])tri(cx+s*r*0.74,cy-r*0.05,cx+s*r*0.95,cy+r*0.3,cx+s*r*0.62,cy+r*0.4,'#C99A64');
+ell(cx,cy-r*0.4,r*0.5,r*0.26,'#9A6B3F');
+g.fillStyle='#FFF8EE';g.beginPath();g.moveTo(cx,cy-r*0.66);g.quadraticCurveTo(cx+r*0.18,cy-r*0.15,cx+r*0.34,cy+r*0.3);g.lineTo(cx-r*0.34,cy+r*0.3);g.quadraticCurveTo(cx-r*0.18,cy-r*0.15,cx,cy-r*0.66);g.fill();
+ell(cx-r*0.27,cy+r*0.4,r*0.3,r*0.24,'#FFF8EE');ell(cx+r*0.27,cy+r*0.4,r*0.3,r*0.24,'#FFF8EE');
+const blink=(t%3.2)>3.05;for(const s of[-1,1]){const ex=cx+s*r*0.33,ey=cy-r*0.14;dot(ex,ey-r*0.2,r*0.05,'#F3E0C2');
+if(blink){g.strokeStyle='#212121';g.lineWidth=r*0.05;g.beginPath();g.moveTo(ex-r*0.11,ey);g.lineTo(ex+r*0.11,ey);g.stroke();}else{ell(ex,ey,r*0.12,r*0.14,'#fff');dot(ex,ey+r*0.01,r*0.095,'#3E2723');dot(ex,ey+r*0.01,r*0.05,'#111');dot(ex+r*0.035,ey-r*0.04,r*0.035,'#fff');}}
+ell(cx,cy+r*0.27,r*0.14,r*0.1,'#212121');dot(cx-r*0.04,cy+r*0.24,r*0.03,'rgba(255,255,255,0.7)');
+g.strokeStyle='#4E342E';g.lineWidth=r*0.045;g.lineCap='round';g.beginPath();g.moveTo(cx,cy+r*0.36);g.lineTo(cx,cy+r*0.44);g.stroke();g.beginPath();g.arc(cx-r*0.11,cy+r*0.44,r*0.11,0,Math.PI);g.stroke();g.beginPath();g.arc(cx+r*0.11,cy+r*0.44,r*0.11,0,Math.PI);g.stroke();
+ell(cx,cy+r*(0.54+0.03*pant),r*0.085,r*(0.09+0.06*pant),'#F06292');
+g.restore();
+g.strokeStyle='rgba(255,255,255,0.55)';g.lineWidth=r*0.06;g.beginPath();g.arc(cx,cy,r*0.92,3.5,4.4);g.stroke();
 g.fillStyle='#D32F2F';g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+Math.PI*i/5,rr=i%2==0?r*0.2:r*0.08,X=cx+Math.cos(a)*rr,Y=cy-r*1.14+Math.sin(a)*rr;i?g.lineTo(X,Y):g.moveTo(X,Y);}g.closePath();g.fill();}
 function bone(x,y,r,ang,col,grow){const dx=Math.cos(ang)*r,dy=Math.sin(ang)*r,nx=-Math.sin(ang)*r*0.32,ny=Math.cos(ang)*r*0.32,kn=r*0.34+grow;g.strokeStyle=col;g.lineCap='round';g.lineWidth=r*0.42+grow*2;g.beginPath();g.moveTo(x-dx,y-dy);g.lineTo(x+dx,y+dy);g.stroke();for(const s of[-1,1]){const ex=x+s*dx,ey=y+s*dy;dot(ex+nx,ey+ny,kn,col);dot(ex-nx,ey-ny,kn,col);}}
 function bombDraw(b,t){const lime='#C6FF00',y=b.y*S,half=BEAMH*S;
