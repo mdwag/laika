@@ -38,7 +38,7 @@ canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;
 <canvas id="c" width="360" height="520" role="img" aria-label="Laika Star Raid game canvas"></canvas>
 <div id="shop"></div>
 </div>
-<div id="moonbox" style="display:none"><canvas id="c2" width="640" height="360" role="img" aria-label="Laika Moon Hop platformer level" style="touch-action:none;border-radius:12px;background:#120a2a"></canvas></div>
+<div id="dbg" style="font:11px monospace;color:#f66;word-break:break-all;margin:4px 0"></div><div id="moonbox" style="display:none"><canvas id="c2" width="640" height="360" role="img" aria-label="Laika Moon Hop platformer level" style="touch-action:none;border-radius:12px;background:#120a2a"></canvas></div>
 <p class="hint">Tap to launch. Drag in any direction (arrow keys work too). Green bombs turn red, then fire a lime beam across the screen: move up or down out of it. Level 3 is the moon landing and a side-scrolling Moon Hop: Laika runs by herself, so just tap to jump. You get a jump and one more in mid-air (a double jump), and the count resets when you land (Space and the up arrow work too). Level 6, Laika lands on a strange planet for a Moon Buggy auto-drive (tap to jump pits, frog aliens and tomatoes rolled and thrown by space monkeys; land on frogs, monkeys and tomatoes to bounce). Level 8 is a tea-drinking, tea-throwing space pig. Level 9 is the space cat, the final boss. Modes: Normal gives 5 lives that refill every level. Beat the space cat to unlock Hard (3 lives, no refills). Beat Hard to unlock Cosmonaut (no power-ups, and the snack shop only sells dog biscuits for extra lives). Beat Cosmonaut for your Dog Legend score. Music: "Blast Through the Level".</p>
 
 </main>
@@ -869,7 +869,11 @@ function wrapT(s_,maxW,sz){g.font='500 '+sz+'px sans-serif';const w=s_.split(' '
 function bub(x,y,w,h,col){g.fillStyle='#fff';g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(x+10,y);g.arcTo(x+w,y,x+w,y+h,10);g.arcTo(x+w,y+h,x,y+h,10);g.arcTo(x,y+h,x,y,10);g.arcTo(x,y,x+w,y,10);g.closePath();g.fill();g.stroke();}
 function startOrTheme(){if(phase=='menu'&&!themeHeard){themeHeard=true;themeMusic(true);return;}if(phase=='win'){phase='chat';since=0;chatStep=0;return;}if(phase=='chat'){if(chatStep<2){chatStep++;since=0;}else{phase='friends';since=0;}return;}if(phase=='friends'){if(pend=='legend'||demoEnd){phase='legend';since=0;}else if(pend){phase='info';since=0;}else start();return;}if(phase=='legend'){pend=null;start();return;}if(phase=='info'){gameMode=pend;pend=null;refreshModes();start();return;}start();}
 const canStart=()=>phase=='menu'||((phase=='over'||phase=='win'||phase=='info'||phase=='legend'||phase=='chat'||phase=='friends')&&since>=0.6);
-function loop(n){const d=last?(n-last)/1000:0;last=n;if(phase=='moon'){Moon.update(d);Moon.draw();}else{update(d);draw();}requestAnimationFrame(loop);}
+let lastErr='';function showErr(e){try{lastErr=String(e&&e.message||e)+' | '+String((e&&e.stack||'').split('\n')[1]||'').trim().slice(-90);const el=document.getElementById('dbg');if(el)el.textContent='Error: '+lastErr;}catch(x){}}
+window.addEventListener('error',ev=>showErr(ev.error||ev.message));
+function loop(n){let d=last?(n-last)/1000:0;last=n;if(!isFinite(d)||d<0)d=0;
+try{if(phase=='moon'){Moon.update(d);Moon.draw();}else{if(!isFinite(px))px=0.5;if(!isFinite(tx))tx=0.5;if(!isFinite(yo))yo=0;if(!isFinite(tyo))tyo=0;if(!isFinite(inv))inv=0;update(d);draw();}}catch(e){showErr(e);}
+requestAnimationFrame(loop);}
 ['touchstart','touchmove','touchend','wheel'].forEach(ev=>cv.addEventListener(ev,e=>{if(e.cancelable)e.preventDefault();},{passive:false}));
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false};e.preventDefault();});
