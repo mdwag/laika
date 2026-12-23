@@ -9,18 +9,18 @@
 :root{--bg:#04060e;--fg:#e8eaf6;--mut:#9aa3c7;--card:#0e1224;--line:#232a4a;--acc:#29b6f6}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;overscroll-behavior:contain}
-main{max-width:430px;margin:0 auto;padding:10px}
-.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+main{max-width:430px;margin:0 auto;padding:4px}
+.bar{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
 .bar label{color:var(--mut);font-size:13px}
-select,button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit}
+select,button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:3px 7px;font:inherit;font-size:12px}
 button:disabled{opacity:.45}
 .spacer{flex:1}
-#wrap{background:var(--card);border-radius:12px;padding:8px;position:relative}
+#wrap{background:var(--card);border-radius:10px;padding:3px;position:relative}
 canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;cursor:pointer;background:#070914}
 #shop{display:none;position:absolute;left:14px;right:14px;bottom:14px;background:rgba(7,9,20,.92);border-radius:10px;padding:6px}
 #shop button{display:block;width:100%;margin-bottom:5px;padding:7px 10px;font-size:13px;text-align:left}
 #shop button:last-child{margin-bottom:0}
-.hint{color:var(--mut);font-size:13px;margin:8px 0 0}
+.hint{color:var(--mut);font-size:13px;margin:6px 0 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .pad{display:flex;gap:10px;margin-top:10px;touch-action:none;user-select:none;-webkit-user-select:none}.pad button{flex:1;height:84px;font-size:22px;touch-action:none;background:#1b3a5c;border-color:#2f6aa3}.pad button.on{background:#2a3566}#c2{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
 </style>
@@ -39,7 +39,7 @@ canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;
 <div id="shop"></div>
 </div>
 <div id="dbg" style="font:11px monospace;color:#f66;word-break:break-all;margin:4px 0"></div><div id="moonbox" style="display:none"><canvas id="c2" width="640" height="360" role="img" aria-label="Laika Moon Hop platformer level" style="touch-action:none;border-radius:12px;background:#120a2a"></canvas></div>
-<p class="hint">Tap to launch. Drag in any direction (arrow keys work too). Green bombs turn red, then fire a lime beam across the screen: move up or down out of it. Level 3 is the moon landing and a side-scrolling Moon Hop: Laika runs by herself, so just tap to jump. You get a jump and one more in mid-air (a double jump), and the count resets when you land (Space and the up arrow work too). Level 6, Laika lands on a strange planet for a Moon Buggy auto-drive (tap to jump pits, frog aliens and tomatoes rolled and thrown by space monkeys; land on frogs, monkeys and tomatoes to bounce). Level 8 is a tea-drinking, tea-throwing space pig. Level 9 is the space cat, the final boss. Modes: Normal gives 5 lives that refill every level. Beat the space cat to unlock Hard (3 lives, no refills). Beat Hard to unlock Cosmonaut (no power-ups, and the snack shop only sells dog biscuits for extra lives). Beat Cosmonaut for your Dog Legend score. Music: "Blast Through the Level".</p>
+<details class="hint"><summary>How to play</summary><p style="margin:6px 0 0">Tap to launch. Drag in any direction (arrow keys work too). Green bombs turn red, then fire a lime beam across the screen: move up or down out of it. Level 3 is the moon landing and a side-scrolling Moon Hop: Laika runs by herself, so just tap to jump. You get a jump and one more in mid-air (a double jump), and the count resets when you land (Space and the up arrow work too). Level 6, Laika lands on a strange planet for a Moon Buggy auto-drive (tap to jump pits, frog aliens and tomatoes rolled and thrown by space monkeys; land on frogs, monkeys and tomatoes to bounce). Level 8 is a tea-drinking, tea-throwing space pig. Level 9 is the space cat, the final boss. Modes: Normal gives 5 lives that refill every level. Beat the space cat to unlock Hard (3 lives, no refills). Beat Hard to unlock Cosmonaut (no power-ups, and the snack shop only sells dog biscuits for extra lives). Beat Cosmonaut for your Dog Legend score. Music: "Blast Through the Level".</p></details>
 
 </main>
 <script>
