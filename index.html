@@ -39,7 +39,7 @@ canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;
 <div id="shop"></div>
 </div>
 <div id="moonbox" style="display:none"><canvas id="c2" width="640" height="360" role="img" aria-label="Laika Moon Hop platformer level" style="touch-action:none;border-radius:12px;background:#120a2a"></canvas></div>
-<p class="hint">Tap to launch. Drag in any direction (arrow keys work too). Green bombs turn red, then fire a lime beam across the screen: move up or down out of it. Level 7, the finale, starts with a Moon Buggy auto-drive (tap to jump pits, frog aliens and tomatoes rolled and thrown by space monkeys; land on frogs, monkeys and tomatoes to bounce) and then a side-scrolling Moon Hop level: Laika runs by herself, so just tap to jump. You get a jump and one more in mid-air (a double jump), and the count resets when you land (Space and the up arrow work too). Modes: Normal gives 5 lives that refill every level. Beat it to unlock Hard (3 lives, no refills). Beat Hard to unlock Cosmonaut (no power-ups, and the snack shop only sells dog biscuits for extra lives). Beat Cosmonaut for your Dog Legend score. Music: "Blast Through the Level".</p>
+<p class="hint">Tap to launch. Drag in any direction (arrow keys work too). Green bombs turn red, then fire a lime beam across the screen: move up or down out of it. After level 4, Laika lands on a strange planet for a Moon Buggy auto-drive (tap to jump pits, frog aliens and tomatoes rolled and thrown by space monkeys; land on frogs, monkeys and tomatoes to bounce) Level 7, the finale, is a side-scrolling Moon Hop level: Laika runs by herself, so just tap to jump. You get a jump and one more in mid-air (a double jump), and the count resets when you land (Space and the up arrow work too). Modes: Normal gives 5 lives that refill every level. Beat it to unlock Hard (3 lives, no refills). Beat Hard to unlock Cosmonaut (no power-ups, and the snack shop only sells dog biscuits for extra lives). Beat Cosmonaut for your Dog Legend score. Music: "Blast Through the Level".</p>
 
 </main>
 <script>
@@ -47,7 +47,7 @@ const cv=document.getElementById('c'),g=cv.getContext('2d'),shopEl=document.getE
 const S=cv.width,WH=cv.height/cv.width;
 const PR=0.035,ER=0.045,BOSSR=0.11,BR=0.012,BM=0.17,TW=0.045,PSPD=2.4,VSPD=2.2,BSPD=1.7,ENT=1.7,FR=0.04,MAXBACK=0.08;
 const RS=[1,2,3,4];function seedR(k,n){RS[k]=(n*2654435761+k*40503+12345)>>>0;}function R(k){let a=RS[k]+=0x6D2B79F5;a=Math.imul(a^a>>>15,a|1);a^=a+Math.imul(a^a>>>7,a|61);return((a^a>>>14)>>>0)/4294967296;}function seedAll(n){for(let k=0;k<4;k++)seedR(k,n);}
-const BONE='\uD83E\uDDB4',ORDER=[0,1,8,6,9],FINAL=6,LAST=7,FUSE=2.4,BLAST=0.5,BEAMH=0.05;
+const INTER={4:'buggy'},BONE='\uD83E\uDDB4',ORDER=[0,1,8,6,9],FINAL=6,LAST=7,FUSE=2.4,BLAST=0.5,BEAMH=0.05;
 const STORY=["The universe is in trouble.","Bones are vanishing from the stars.","As good Soviets, we blame the","Americans. Obviously.","","So we are calling on our first","and finest cosmonaut: Laika.","Da, let us go!"];
 const ITEMS=[['repair','Dog biscuit','+1 life (max 5)',150],['shield','Helmet bubble','Blocks the next hit',110],['twin','Twin cannons','Double fire, one level',180],['rapid','Turbo kibble','Shoot faster, one level',160]];
 
@@ -270,7 +270,9 @@ if(!done&&boss&&hitsP(boss.x,boss.y,BOSSR*0.7*boss.scale))hit();}
 if(phase!='play')return;
 if(!spawned){if(en.length==0&&banner<=0){if(wave<waves){wave++;spawnWave();}else{spawned=true;seedR(1,60+stage);const kind=stage>=FINAL?7:ORDER[stage-1],hp=kind==7?(gameMode=='easy'?100:190):(kind==9&&gameMode=='easy'?0.7:1)*(40+12*stage);boss={kind,hp,max:hp,x:0.5,y:-0.25,t:0,fire:1.6,flash:0,spin:0,scale:kind==7?1.3:1,mode:0,modeT:0,ring:0,alt:1.5,bt:4,wheel:0,tx:0.5,clash:0,ka:0,hb:6,cough:0,pv:0,sv:0,spk:1,arms:[],inkd:false};warn=2;bossMusic(true,kind);}}return;}
 if(!boss&&clr>=0){clr-=d;if(clr<=0){for(const c of cd){coins+=c.v;runBones+=c.v;}cd=[];bl=[];fl=[];bm=[];wv=[];clr=-1;twin=shield=rapid=false;
-if(stage>=FINAL)score+=5000;if(gameMode=='cosmo'){phase='play';musicOn(true,false);begin(stage+1);}else{phase='shop';musicOn(false);openShop();}}}}
+if(stage>=FINAL)score+=5000;if(INTER[stage])planetStop();else afterStage();}}}
+function afterStage(){if(gameMode=='cosmo'){phase='play';musicOn(true,false);begin(stage+1);}else{phase='shop';musicOn(false);openShop();}}
+function planetStop(){phase='moon';moonOn=true;shopEl.style.display='none';document.getElementById('wrap').style.display='none';document.getElementById('moonbox').style.display='block';Moon.open(3,b=>{moonOn=false;document.getElementById('moonbox').style.display='none';document.getElementById('wrap').style.display='';coins+=b;runBones+=b;score+=2000+b*20;afterStage();});}
 function openShop(){shopEl.innerHTML='';const info=document.createElement('p');info.style.cssText='margin:0 0 8px;font-size:13px;color:var(--mut);text-align:center';shopEl.appendChild(info);
 const refresh=()=>{info.textContent='Level '+stage+' cleared. Bones: '+coins+'   Lives: '+lives+'/5'+(gameMode=='hard'?'   Cosmonaut mode: health only':'   Power-up slots: '+active()+'/2');ITEMS.forEach((it,i)=>{const b=document.getElementById('it'+i);if(!b)return;const own=(it[0]=='shield'&&shield)||(it[0]=='twin'&&twin)||(it[0]=='rapid'&&rapid);const full=it[0]!='repair'&&active()>=2;const ok=!own&&!full&&coins>=price(it)&&(it[0]!='repair'||lives<5);b.disabled=!ok;b.textContent=it[1]+' ('+it[2]+') - '+(own?'owned':full?'slots full':price(it)+' bones');});};
 ITEMS.forEach((it,i)=>{if(gameMode=='hard'&&it[0]!='repair')return;if(gameMode=='easy'&&it[0]=='repair')return;const b=document.createElement('button');b.id='it'+i;b.type='button';b.onclick=()=>{const p=price(it);if(coins<p)return;if(it[0]!='repair'&&active()>=2)return;coins-=p;sfx.coin();if(it[0]=='repair')lives++;else if(it[0]=='shield')shield=true;else if(it[0]=='twin')twin=true;else rapid=true;refresh();};shopEl.appendChild(b);});
@@ -451,13 +453,13 @@ line(1300,GY-30,3);line(2400,GY-30,4);line(3180,GY-30,3);line(3760,GY-30,3);
 {const ch=a=>a.x>=CA&&a.x<CB;let k=0;const rc=robots.filter(ch).map(r=>({...r,x:r.x+D,min:r.min+D,max:r.max+D,dir:(k++%2)?-1:1}));for(const r of robots)if(r.x>=CB){r.x+=D;r.min+=D;r.max+=D;}for(const r of rc)robots.push(r);
 const bc=bones.filter(ch).map(b=>({...b,x:b.x+D}));for(const b of bones)if(b.x>=CB)b.x+=D;for(const b of bc)bones.push(b);}}
 // ---------- state ----------
-let landT=0,landed=false,phase='title',lives=3,score=0,nbones=0,combo=0,cam=0,t=0,since=0,best=0,cp=60,shake=0,pop=[],parts=[];
+let inter=false,pT=0,landT=0,landed=false,phase='title',lives=3,score=0,nbones=0,combo=0,cam=0,t=0,since=0,best=0,cp=60,shake=0,pop=[],parts=[];
 const P={x:60,y:200,w:22,h:30,vx:0,vy:0,face:1,ground:false,coy:0,buf:0,inv:0,anim:0};
 const keys={},touch={l:false,r:false,j:false};let jumpHeld=false,jumpPrev=false;
 function reset(){finDogs=[];flagH=0;build();lives=(typeof gameMode!='undefined'&&gameMode=='cosmo')?1:(typeof gameMode!='undefined'&&gameMode=='easy')?5:3;score=0;nbones=0;combo=0;cp=100;pop=[];parts=[];respawn(true);}
 function respawn(first){P.x=cp;P.y=GY-80;P.vx=P.vy=0;P.ground=false;P.inv=first?0.5:1.5;cam=Math.max(0,Math.min(LW-W,P.x-200));}
 function start(){buggyOn=false;reset();phase='land';landT=0;landed=false;since=0;musicOn(true,false);}
-function endLand(){phase='bintro';bInit();}
+function endLand(){if(inter){phase='bintro';bInit();}else endLandHop();}
 function solids(){return segs.map(s=>({x:s[0],y:GY,w:s[1]-s[0],h:200}));}
 const SOL=solids();
 let fT=0,finDogs=[],flagH=0;const POLE=4445+D;
@@ -509,6 +511,7 @@ function update(d){t+=d;
 for(let i=pop.length-1;i>=0;i--){pop[i].a+=d;if(pop[i].a>0.9)pop.splice(i,1);}
 for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.a+=d;p.vy+=900*d;p.x+=p.vx*d;p.y+=p.vy*d;if(p.a>0.7)parts.splice(i,1);}
 if(shake>0)shake-=d;
+if(phase=='pappr'){pT+=d;if(pT>=5.0){phase='land';landT=0;landed=false;}return;}
 if(phase=='land'){landT+=d;if(landT>=2.4&&!landed){landed=true;shake=0.3;for(let i=0;i<22;i++)parts.push({x:44+(Math.random()-0.5)*40,y:GY-2,vx:(Math.random()-0.5)*320,vy:-Math.random()*150,a:0,c:i%2?'#b8a6d2':'#e1d7f0'});}
 if(landT>3.0){const u=Math.min((landT-3.0)/0.8,1);P.x=48+62*u;P.y=GY-P.h-60*Math.sin(Math.PI*u);P.face=1;P.vx=0;P.vy=u<0.5?-1:1;P.ground=u>=1;P.anim+=d*2;}
 if(landT>=5.2)endLand();return;}
@@ -660,7 +663,7 @@ g.restore();}
 function bHurt(kind){BU.inv=1.6;sfx.hurt();lives--;shake=0.25;if(lives<=0){phase='over';since=0;if(score>best)best=score;musicOn(false);return;}if(kind=='pit'){BU.x=Math.max(0,inPit(BU.x)?inPit(BU.x)[0]-140:BU.x-140);BU.y=0;BU.vy=0;BU.fall=0.35;}}
 function bUpdate(d){BU.t+=d;bsince+=d;
 if(phase=='bintro'){if(BU.t>3.2)beginBuggy();return;}
-if(phase=='bwin'){BU.x+=230*0.35*d;BU.wh+=d*10;if(BU.t>=2.6)endLandHop();return;}
+if(phase=='bwin'){BU.x+=230*0.35*d;BU.wh+=d*10;if(BU.t>=2.6){if(inter){buggyOn=false;on=false;const cb=onDone;onDone=null;if(cb)cb(nbones);}else endLandHop();}return;}
 if(BU.fall>0)BU.fall-=d;
 
 bq=Math.max(0,bq-d);if(BU.inv>0)BU.inv-=d;
@@ -682,11 +685,11 @@ if(t.x<BU.x-320){toms.splice(i,1);continue;}
 if(Math.abs(t.x-BU.x)<30&&BU.y<t.h+14&&BU.y+24>t.h-12){if(BU.vy<0&&BU.y>=t.h-8){t.dead=0.001;bStomp(t.x,'#EF5350');}else if(BU.inv<=0){bHurt('tomato');}}}
 for(let i=0;i<BU.fd.length;i++)if(BU.fd[i]>0){BU.fd[i]+=d;if(BU.fd[i]>0.5)BU.fd[i]=-1;}
 for(const b of bonesB)if(!b.got&&Math.abs(b.x-BU.x)<24&&Math.abs(b.h-(BU.y+14))<28){b.got=true;nbones++;score+=10;sfx.coin();}
-for(const b of goldB)if(!b.got&&Math.abs(b.x-BU.x)<(b.heart?32:26)&&Math.abs(b.h-(BU.y+14))<(b.heart?34:30)){b.got=true;if(b.heart){if(lives<5)lives++;score+=200;sfx.fanfare();BU.pops.push({x:BU.x,y:BU.y+50,s:'+1 LIFE!',c:'#FF8A80',a:0});}else{nbones++;score+=50;sfx.coin();BU.pops.push({x:BU.x,y:BU.y+40,s:'+50',c:'#FFD54F',a:0});}}
+for(const b of goldB)if(!b.got&&Math.abs(b.x-BU.x)<(b.heart?32:26)&&Math.abs(b.h-(BU.y+14))<(b.heart?34:30)){b.got=true;if(b.heart){if(lives<5)lives++;score+=200;sfx.fanfare();BU.pops.push({x:BU.x,y:BU.y+50,s:'+1 LIFE!',c:'#FF8A80',a:0});}else{nbones++;score+=10;sfx.coin();}}
 for(let i=BU.pops.length-1;i>=0;i--){BU.pops[i].a+=d;if(BU.pops[i].a>1)BU.pops.splice(i,1);}
 if(phase=='bplay'&&BU.x>=BGOAL){phase='bwin';BU.t=0;sfx.fanfare();score+=300;}}
 function beginBuggy(){phase='bplay';BU.t=0;BU.inv=0.5;}
-function endLandHop(){buggyOn=false;applyMusic();phase='play';P.x=110;P.y=GY-P.h;P.vx=P.vy=0;P.ground=true;P.inv=0.5;P.face=1;}
+function endLandHop(){buggyOn=false;applyMusic();phase='hintro';since=0;P.x=110;P.y=GY-P.h;P.vx=P.vy=0;P.ground=true;P.inv=0.5;P.face=1;}
 function frogDraw(x,hop,f){g.save();g.translate(x,GY-hop);g.lineCap='round';const lg=Math.sin(BU.t*9+f)*3;
 g.strokeStyle='#2e7d32';g.lineWidth=4;g.beginPath();g.moveTo(-8,-8);g.lineTo(-13,-1+lg);g.moveTo(8,-8);g.lineTo(13,-1-lg);g.stroke();
 ell(0,-12,15,11,'#66BB6A');ell(0,-8,10,5,'#C5E1A5');
@@ -710,6 +713,21 @@ g.restore();}
 function bhud(){txt(String(score).padStart(5,'0'),12,26,20,'#fff','left');txt('\uD83E\uDDB4 '+nbones,12,50,15,'#FFC107','left');
 for(let i=0;i<lives;i++){dot(W-24-i*26,22,9,'#D7A86E');dot(W-24-i*26-5,14,3,'#4E342E');dot(W-24-i*26+5,14,3,'#4E342E');}
 const pr=Math.min(1,BU.x/BGOAL);g.fillStyle='rgba(255,255,255,0.25)';g.fillRect(W/2-100,14,200,5);g.fillStyle='#29b6f6';g.fillRect(W/2-100,14,200*pr,5);txt('MOON BUGGY',W/2,38,11,'rgba(255,255,255,0.7)');}
+function drawApproach(){const u=Math.min(1,pT/4.8),H_=H;const gr=g.createLinearGradient(0,0,0,H_);gr.addColorStop(0,'#05030f');gr.addColorStop(1,'#241047');g.fillStyle=gr;g.fillRect(0,0,W,H_);
+g.save();if(u>0.8)g.translate((Math.random()-0.5)*(u-0.8)*14,(Math.random()-0.5)*(u-0.8)*14);
+g.fillStyle='#fff';for(const s_ of stars){const x=((s_[0]-pT*(40+s_[2]*20))%1400+1400)%1400;if(x<W){g.globalAlpha=0.4+0.5*Math.abs(Math.sin(pT*1.5+s_[0]));g.fillRect(x,s_[1],s_[2]+1,s_[2]);}}g.globalAlpha=1;
+const cx=W*0.66,cy=H_*0.62,r=26+620*u*u*u;
+const hg=g.createRadialGradient(cx,cy,r*0.9,cx,cy,r*1.25);hg.addColorStop(0,'rgba(255,170,90,0.55)');hg.addColorStop(1,'rgba(255,120,60,0)');g.fillStyle=hg;g.beginPath();g.arc(cx,cy,r*1.25,0,7);g.fill();
+g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.clip();g.fillStyle='#c4622a';g.fillRect(cx-r,cy-r,2*r,2*r);
+const bands=['#e9a15b','#a8481f','#f0c27a','#8f3a1a','#d98443','#b85a2a','#f3d08f'];for(let i=0;i<bands.length;i++){g.fillStyle=bands[i];g.globalAlpha=0.85;g.beginPath();g.ellipse(cx,cy-r+r*(0.15+i*0.28),r*1.3,r*0.09,-0.18,0,7);g.fill();}g.globalAlpha=1;
+dot(cx-r*0.25,cy+r*0.2,r*0.16,'#7a2c12');dot(cx-r*0.27,cy+r*0.19,r*0.09,'#e08a4e');
+const sh=g.createRadialGradient(cx-r*0.4,cy-r*0.4,r*0.1,cx,cy,r*1.05);sh.addColorStop(0,'rgba(255,255,255,0.18)');sh.addColorStop(0.6,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(10,0,20,0.65)');g.fillStyle=sh;g.fillRect(cx-r,cy-r,2*r,2*r);g.restore();
+const rx=150+u*40,ry=130+u*30;g.save();g.translate(rx,ry);g.rotate(1.9+Math.sin(pT*3)*0.03);g.scale(0.5-0.12*u,0.5-0.12*u);
+const fl=1;g.fillStyle='#FF7043';g.beginPath();g.moveTo(-14,-10);g.lineTo(0,-10+70*fl+9*Math.sin(pT*40));g.lineTo(14,-10);g.fill();g.fillStyle='#FFEB3B';g.beginPath();g.moveTo(-7,-10);g.lineTo(0,-10+42*fl+6*Math.sin(pT*50));g.lineTo(7,-10);g.fill();rocket(0,0);g.restore();
+if(u>0.75){g.fillStyle='rgba(255,190,120,'+Math.min(0.9,(u-0.75)*3.6)+')';g.fillRect(0,0,W,H_);}
+g.restore();
+const caps=[[0.3,2.8,'A strange new planet...']];for(const c of caps)if(pT>=c[0]&&pT<c[1]){const a=Math.min(1,(pT-c[0])*4,(c[1]-pT)*4);g.globalAlpha=Math.max(0,a);txt(c[2],W/2,60,18,'#fff');g.globalAlpha=1;}
+txt('tap to skip',W-12,H_-10,12,'rgba(255,255,255,0.5)','right');}
 function drawBuggy(){cam=BU.x-BCX;bg();g.save();const sh=shake>0?(Math.random()-0.5)*6:0;g.translate(-Math.round(cam)+sh,0);
 // ground with pits
 let x0=Math.floor(cam)-10,x1=x0+W+30;const gr=g.createLinearGradient(0,GY,0,H);gr.addColorStop(0,'#5b3a8c');gr.addColorStop(1,'#2a1647');
@@ -722,20 +740,20 @@ for(let x=Math.floor(x0/130)*130;x<x1;x+=130){if(!BPITS.some(p=>x>p[0]-20&&x<p[0
 if(BGOAL>x0-60&&BGOAL<x1+60){g.fillStyle='#cfd8dc';g.fillRect(BGOAL-2,GY-90,4,90);g.fillStyle='#CC0000';g.fillRect(BGOAL+2,GY-90,34,20);star5(BGOAL+12,GY-80,5,'#FFD700');rr(BGOAL+50,GY-34,70,34,6,'#546E7A');rr(BGOAL+58,GY-26,20,26,3,'#263238');dot(BGOAL+98,GY-18,6,'#80DEEA');}
 for(const b of bonesB){if(b.got||b.x<x0-20||b.x>x1+20)continue;g.save();g.translate(b.x,GY-b.h);g.rotate(0.5);rr(-9,-2.4,18,4.8,2.4,'#FFF8E1');dot(-9,-3,3,'#FFF8E1');dot(-9,3,3,'#FFF8E1');dot(9,-3,3,'#FFF8E1');dot(9,3,3,'#FFF8E1');g.restore();}
 for(const sx of BSPR){if(sx<x0-40||sx>x1+40)continue;const pul=0.5+0.5*Math.sin(BU.t*6);g.globalAlpha=0.25+0.25*pul;dot(sx,GY-6,26+6*pul,'#FFD54F');g.globalAlpha=1;rr(sx-17,GY-4,34,4,2,'#B0BEC5');g.strokeStyle='#ECEFF1';g.lineWidth=2.5;g.beginPath();g.moveTo(sx-12,GY-5);for(let i=0;i<5;i++)g.lineTo(sx+(i%2?12:-12),GY-5-(i+1)*3);g.stroke();rr(sx-16,GY-24,32,6,3,'#E53935');rr(sx-16,GY-24,32,2,1,'#FF8A80');g.globalAlpha=0.5+0.4*Math.sin(BU.t*9);txt('\u25B2',sx,GY-44-Math.abs(Math.sin(BU.t*5))*8,13,'#FFD54F');g.globalAlpha=1;}
-for(const b of goldB){if(b.got||b.x<x0-30||b.x>x1+30)continue;const tw=0.8+0.2*Math.sin(BU.t*10+b.x);if(b.heart){g.save();g.translate(b.x,GY-b.h);g.scale(1.5*tw,1.5*tw);g.fillStyle='#FF5252';g.beginPath();g.moveTo(0,6);g.bezierCurveTo(-12,-2,-8,-12,0,-6);g.bezierCurveTo(8,-12,12,-2,0,6);g.fill();g.restore();}else{g.save();g.translate(b.x,GY-b.h);g.rotate(0.5);g.globalAlpha=0.35;dot(0,0,15*tw,'#FFD54F');g.globalAlpha=1;rr(-9,-2.4,18,4.8,2.4,'#FFD54F');dot(-9,-3,3,'#FFD54F');dot(-9,3,3,'#FFD54F');dot(9,-3,3,'#FFD54F');dot(9,3,3,'#FFD54F');g.restore();}}
+for(const b of goldB){if(b.got||b.x<x0-30||b.x>x1+30)continue;const tw=0.8+0.2*Math.sin(BU.t*10+b.x);if(b.heart){g.save();g.translate(b.x,GY-b.h);g.scale(1.5*tw,1.5*tw);g.fillStyle='#FF5252';g.beginPath();g.moveTo(0,6);g.bezierCurveTo(-12,-2,-8,-12,0,-6);g.bezierCurveTo(8,-12,12,-2,0,6);g.fill();g.restore();}else{g.save();g.translate(b.x,GY-b.h);g.rotate(0.5);rr(-9,-2.4,18,4.8,2.4,'#FFF8E1');dot(-9,-3,3,'#FFF8E1');dot(-9,3,3,'#FFF8E1');dot(9,-3,3,'#FFF8E1');dot(9,3,3,'#FFF8E1');g.restore();}}
 for(let i=0;i<BFROGS.length;i++){if(BU.fd[i]<0)continue;const fx=frogPos(BFROGS[i]);if(fx>x0-40&&fx<x1+40){if(BU.fd[i]>0){g.save();g.globalAlpha=Math.max(0,1-BU.fd[i]*2);g.translate(fx,GY);g.scale(1.5,0.3);g.translate(-fx,-GY);frogDraw(fx,0,i);g.restore();}else frogDraw(fx,Math.abs(Math.sin(BU.t*9+i))*9,i);}}
 for(let i=0;i<BCAN.length;i++){const cx=BCAN[i][0],c=cst[i];if(cx<x0-60||cx>x1+60||c.dead<0)continue;monkeyDraw(cx,c,BCAN[i][2]);}
 for(const t of toms){if(t.x<x0-40||t.x>x1+40)continue;g.save();g.translate(t.x,GY-t.h);if(t.dead){g.translate(0,t.h-4);g.scale(1+t.dead*3,Math.max(0.1,0.4-t.dead));g.globalAlpha=Math.max(0,1-t.dead*2.5);g.translate(0,-0);}if(t.fly){const w_=Math.sin(BU.t*30)*5;g.fillStyle='#ECEFF1';g.beginPath();g.ellipse(-2,-12-w_,9,4,-0.5,0,7);g.fill();g.beginPath();g.ellipse(-2,12+w_,9,4,0.5,0,7);g.fill();}g.rotate(t.rot);dot(0,0,13,'#E53935');dot(-4,-5,4,'#FF8A80');g.fillStyle='#43A047';g.beginPath();g.moveTo(0,-13);g.lineTo(-7,-8);g.lineTo(-2,-9);g.lineTo(0,-5);g.lineTo(2,-9);g.lineTo(7,-8);g.closePath();g.fill();g.restore();}
 for(const p of BU.dust){g.globalAlpha=Math.max(0,0.7-p.a*1.8);dot(p.x,GY-p.y-2,(p.c?2:3)+p.a*(p.c?2:6),p.c||'#c9b6e8');}g.globalAlpha=1;
 g.restore();carDraw();for(const p of BU.pops){g.globalAlpha=Math.max(0,1-p.a);txt(p.s,BCX+8+(p.x-BU.x)*0,GY-p.y-p.a*30-40,18,p.c);}g.globalAlpha=1;bhud();
-if(phase=='bintro'){g.fillStyle='rgba(5,3,20,0.55)';g.fillRect(0,0,W,H);txt('MOON BUGGY',W/2,120,40,'#fff');txt('The buggy drives itself. Tap to jump!',W/2,152,17,'#80DEEA');txt('Hop pits, frogs and tomato-rolling space monkeys.',W/2,176,15,'rgba(255,255,255,0.75)');txt('Some monkeys throw tomatoes at head height!',W/2,200,15,'#FFAB91');txt('Bounce off frogs, monkeys and tomatoes. Chain them!',W/2,248,15,'#FF8A80');txt('Jump right on a spring for a super bounce and bonuses!',W/2,224,15,'#FFD54F');if(BU.t>0.5)txt('Tap to start',W/2,284,19,'#29b6f6');}
-else if(phase=='bplay'){if(BU.t<4)txt('TAP TO JUMP',W/2,H-18,14,'rgba(255,255,255,0.8)');else if(BU.x>BSPR[0]-300&&BU.x<BSPR[0]+10)txt('Jump right on the spring!',W/2,H-18,14,'#FFD54F');}
+if(phase=='bintro'){g.fillStyle='rgba(5,3,20,0.55)';g.fillRect(0,0,W,H);txt('MOON BUGGY',W/2,120,40,'#fff');txt('The buggy drives itself. Tap to jump!',W/2,152,17,'#80DEEA');txt('Hop pits, frogs and tomato-rolling space monkeys.',W/2,176,15,'rgba(255,255,255,0.75)');txt('Some monkeys throw tomatoes at head height!',W/2,200,15,'#FFAB91');txt('Bounce off frogs, monkeys and tomatoes. Chain them!',W/2,248,15,'#FF8A80');txt('Jump right on a spring for a super bounce and a trail of bones!',W/2,224,15,'#FFD54F');if(BU.t>0.5)txt('Tap to start',W/2,284,19,'#29b6f6');}
+
 else if(phase=='bwin'){g.globalAlpha=Math.min(1,BU.t/0.5);txt('BUGGY PARKED!',W/2,110,34,'#FFD54F');g.globalAlpha=1;}
 cv.setAttribute('aria-label','Laika Moon Buggy. Score '+score+', lives '+lives);}
 
-function draw(){if(phase=='bintro'||phase=='bplay'||phase=='bwin'){drawBuggy();return;}bg();world();
-if(phase=='play'){hud();if(P.x<260&&t<30000)txt(cp<=60&&nbones==0&&score==0?'Laika runs by herself. Tap to jump, and tap again in the air to double jump!':'',W/2,H-18,14,'rgba(255,255,255,0.8)');}
-else if(phase=='land'){const caps=[[0,1.2,'Entering moon orbit...'],[1.2,2.4,'Please remain seated. Sit. Good girl.'],[2.4,3.1,'THUD.'],[3.1,3.9,'ONE SMALL STEP FOR DOG'],[3.9,5.2,'THE FIRST DOG ON THE MOON']];for(const c of caps)if(landT>=c[0]&&landT<c[1]){const a=Math.min(1,(landT-c[0])*4,(c[1]-landT)*4);g.globalAlpha=Math.max(0,a);txt(c[2],W/2,70+(c[2]=='THUD.'?30:0),c[2]=='THUD.'?34:c[2][0]=='O'?28:18,c[2]=='THUD.'?'#FFEB3B':'#fff');g.globalAlpha=1;}txt('tap to skip',W-12,H-10,12,'rgba(255,255,255,0.5)','right');}
+function draw(){if(phase=='pappr'){drawApproach();return;}if(phase=='bintro'||phase=='bplay'||phase=='bwin'){drawBuggy();return;}bg();world();
+if(phase=='play')hud();else if(phase=='hintro'){hud();g.fillStyle='rgba(5,3,20,0.6)';g.fillRect(0,0,W,H);txt('MOON HOP',W/2,120,38,'#fff');txt('Laika runs by herself.',W/2,160,17,'#80DEEA');txt('Tap to jump. Tap again in the air to double jump.',W/2,186,15,'rgba(255,255,255,0.8)');txt('Land on robots to bounce off them.',W/2,210,15,'rgba(255,255,255,0.8)');if(since>0.3)txt('Tap to start',W/2,262,19,'#29b6f6');}
+else if(phase=='land'){const caps=inter?[[2.4,3.1,'THUD.']]:[[0,1.2,'Entering moon orbit...'],[1.2,2.4,'Please remain seated. Sit. Good girl.'],[2.4,3.1,'THUD.'],[3.1,3.9,'ONE SMALL STEP FOR DOG'],[3.9,5.2,'THE FIRST DOG ON THE MOON']];for(const c of caps)if(landT>=c[0]&&landT<c[1]){const a=Math.min(1,(landT-c[0])*4,(c[1]-landT)*4);g.globalAlpha=Math.max(0,a);txt(c[2],W/2,70+(c[2]=='THUD.'?30:0),c[2]=='THUD.'?34:c[2][0]=='O'?28:18,c[2]=='THUD.'?'#FFEB3B':'#fff');g.globalAlpha=1;}txt('tap to skip',W-12,H-10,12,'rgba(255,255,255,0.5)','right');}
 else if(phase=='finale'){if(fT>1.2){g.globalAlpha=Math.min(1,(fT-1.2)/0.6);txt('THE FIRST DOG ON THE MOON',W/2,64,24,'#FFD54F');g.globalAlpha=1;}}
 else{g.fillStyle='rgba(5,3,20,0.62)';g.fillRect(0,0,W,H);
 if(phase=='title'){const T='LAIKA: MOON HOP';for(let i=0;i<T.length;i++){const w=g.measureText?0:0;g.font='500 38px sans-serif';}g.font='500 38px sans-serif';const tw=g.measureText(T).width;let cx=W/2-tw/2;for(let i=0;i<T.length;i++){const ch=T[i],cw=g.measureText(ch).width,bob=Math.sin(t*3+i*0.55)*6;txt(ch,cx+cw/2,100+bob,38,'hsl('+((i*24+t*60)%360)+',80%,75%)');cx+=cw;}g.save();g.translate(W-110,225+Math.sin(t*2)*7);g.rotate(0.15*Math.sin(t*1.5));g.scale(0.5,0.5);rocket(0,60);g.restore();txt('The robots stole the bones. Again.',W/2,132,16,'#FF8A80');txt('Squash them by landing on their heads.',W/2,158,14,'rgba(255,255,255,0.8)');txt('Spiky ones hurt. Don\u2019t land on those.',W/2,178,14,'rgba(255,255,255,0.8)');txt('Best '+best,W/2,236,15,'#FFC107');txt('Tap to start. Then tap to jump.',W/2,290,18,'#29b6f6');}
@@ -743,7 +761,7 @@ else if(phase=='over'){txt('MISSION OVER',W/2,120,38,'#fff');txt('Score '+score+
 else if(phase=='win'){txt('FIRST DOG ON THE MOON!',W/2,110,38,'#fff');txt('The first dog on the moon. Good dog!',W/2,142,16,'#FF8A80');txt('Score '+score+'   Bones '+nbones+'   Lives left '+lives,W/2,180,18,'#fff');txt('Bones turn into coins: +'+nbones*3,W/2,236,16,'#FFC107');if(since>0.6)txt('Tap to continue to the shop',W/2,270,20,'#29b6f6');}}
 cv.setAttribute('aria-label','Laika Moon Hop. '+(phase=='play'?'Score '+score+', lives '+lives:phase));}
 // ---------- input ----------
-function tapEnd(){if(phase=='bplay'){bq=0.14;return;}if(phase=='bintro'){if(B.t>0.5)beginBuggy();return;}if(phase=='over'&&since>0.6){if(typeof moonFail=='function'&&moonFail()){on=false;return;}start();}else if(phase=='win'&&since>0.6){on=false;const cb=onDone;onDone=null;if(cb)cb(nbones);}else if(phase=='land'&&landT>0.4)endLand();}
+function tapEnd(){if(phase=='hintro'){if(since>0.3){phase='play';P.buf=0;}return;}if(phase=='pappr'){if(pT>0.4){phase='land';landT=0;landed=false;}return;}if(phase=='bplay'){bq=0.14;return;}if(phase=='bintro'){if(B.t>0.5)beginBuggy();return;}if(phase=='over'&&since>0.6){if(typeof moonFail=='function'&&moonFail()){on=false;return;}if(inter){reset();phase='bintro';bInit();musicOn(true,false);}else start();}else if(phase=='win'&&since>0.6){on=false;const cb=onDone;onDone=null;if(cb)cb(nbones);}else if(phase=='land'&&landT>0.4)endLand();}
 function NONPLAY(){tapEnd();}
 const ptrs=new Map();const cx_=e=>{const r=cv.getBoundingClientRect();return (e.clientX-r.left)/r.width*W;},cy_=e=>{const r=cv.getBoundingClientRect();return (e.clientY-r.top)/r.height*H;};
 function holdDir(){const now=performance.now();for(const p of ptrs.values()){if(now-p.t0>=180||p.flicked||Math.abs(p.x-p.x0)>=24){const dx=p.x-(P.x+P.w/2-cam);if(Math.abs(dx)>16)return dx>0?1:-1;}}return 0;}
@@ -758,7 +776,7 @@ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(
 for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>set(false));b.addEventListener('contextmenu',e=>e.preventDefault());}
 
 build();
-return {open(skip,cb){onDone=cb;on=true;start();if(skip==1)endLand();else if(skip==2)endLandHop();},update(d){update(Math.min(d,1/30));},draw,state:()=>phase,dbg:()=>({phase,x:BU.x,y:BU.y,lives,nb:nbones,inv:BU.inv}),hsnap:()=>structuredClone({P,robots,bones,springs,cp,combo,score,lives,nbones,phase,t,cam,jumpPrev,jumpHeld,shake,since,RS:RS.slice()}),hrest:q=>{q=structuredClone(q);Object.assign(P,q.P);robots=q.robots;bones=q.bones;springs.length=0;for(const x of q.springs)springs.push(x);cp=q.cp;combo=q.combo;score=q.score;lives=q.lives;nbones=q.nbones;phase=q.phase;t=q.t;cam=q.cam;jumpPrev=q.jumpPrev;jumpHeld=q.jumpHeld;shake=q.shake;since=q.since;for(let i=0;i<4;i++)RS[i]=q.RS[i];pop=[];parts=[];},hp:()=>P,hgoal:goalX,hjump:()=>{P.buf=0.12;},tap:()=>tapEnd(),snap:()=>structuredClone({BU,bq,bsince,goldB,bonesB,toms,cst,lives,score,nbones,phase,shake}),rest:q=>{q=structuredClone(q);BU=q.BU;bq=q.bq;bsince=q.bsince;goldB=q.goldB;bonesB=q.bonesB;toms=q.toms;cst=q.cst;lives=q.lives;score=q.score;nbones=q.nbones;phase=q.phase;shake=q.shake;},cans:BCAN,pits:BPITS,frogs:BFROGS,spr:BSPR,gold:()=>goldB.filter(b=>b.got).length};
+return {open(skip,cb){onDone=cb;on=true;start();inter=(skip==1||skip==3);if(inter){phase='pappr';pT=0;}else if(skip==2)endLandHop();},update(d){update(Math.min(d,1/30));},draw,state:()=>phase,dbg:()=>({phase,x:BU.x,y:BU.y,lives,nb:nbones,inv:BU.inv}),hsnap:()=>structuredClone({P,robots,bones,springs,cp,combo,score,lives,nbones,phase,t,cam,jumpPrev,jumpHeld,shake,since,RS:RS.slice()}),hrest:q=>{q=structuredClone(q);Object.assign(P,q.P);robots=q.robots;bones=q.bones;springs.length=0;for(const x of q.springs)springs.push(x);cp=q.cp;combo=q.combo;score=q.score;lives=q.lives;nbones=q.nbones;phase=q.phase;t=q.t;cam=q.cam;jumpPrev=q.jumpPrev;jumpHeld=q.jumpHeld;shake=q.shake;since=q.since;for(let i=0;i<4;i++)RS[i]=q.RS[i];pop=[];parts=[];},hp:()=>P,hgoal:goalX,hjump:()=>{P.buf=0.12;},tap:()=>tapEnd(),snap:()=>structuredClone({BU,bq,bsince,goldB,bonesB,toms,cst,lives,score,nbones,phase,shake}),rest:q=>{q=structuredClone(q);BU=q.BU;bq=q.bq;bsince=q.bsince;goldB=q.goldB;bonesB=q.bonesB;toms=q.toms;cst=q.cst;lives=q.lives;score=q.score;nbones=q.nbones;phase=q.phase;shake=q.shake;},cans:BCAN,pits:BPITS,frogs:BFROGS,spr:BSPR,gold:()=>goldB.filter(b=>b.got).length};
 
 })();
 function enterMoon(){phase='moon';moonOn=true;shopEl.style.display='none';document.getElementById('wrap').style.display='none';document.getElementById('moonbox').style.display='block';Moon.open(moonSkip,b=>{moonOn=false;document.getElementById('moonbox').style.display='none';document.getElementById('wrap').style.display='';score+=5000+b*50;runBones+=b*3;bonesBy[gameMode]=Math.max(bonesBy[gameMode]||0,runBones);pend=null;if(gameMode=='easy'&&!easyDone){easyDone=true;pend='normal';}else if(gameMode=='normal'&&beat<1){beat=1;pend='hard';}else if(gameMode=='hard'){if(beat<2)beat=2;pend='legend';}saveBeat();refreshModes();phase='win';since=0;if(score>best)best=score;musicOn(false);jingleMusic(false);afterBoss=false;themeMusic(true);});}
