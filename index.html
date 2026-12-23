@@ -39,7 +39,7 @@ canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;
 <div id="shop"></div>
 </div>
 <div id="moonbox" style="display:none"><canvas id="c2" width="640" height="360" role="img" aria-label="Laika Moon Hop platformer level" style="touch-action:none;border-radius:12px;background:#120a2a"></canvas></div>
-<p class="hint">Tap to launch. Drag in any direction (arrow keys work too). Green bombs turn red, then fire a lime beam across the screen: move up or down out of it. Level 7, the finale, starts with a Moon Buggy auto-drive (tap to jump the pits and frog aliens) and then a side-scrolling Moon Hop level: hold your finger ahead of Laika to run forward (or behind her to run back) and, without letting go, flick your finger up to jump. Jump again in mid-air as often as you like: her little booster keeps her floating. A quick tap also jumps, and Laika keeps her speed in the air (arrow keys and Space work too). Modes: Normal gives 5 lives that refill every level. Beat it to unlock Hard (3 lives, no refills). Beat Hard to unlock Cosmonaut (no power-ups, and the snack shop only sells dog biscuits for extra lives). Beat Cosmonaut for your Dog Legend score. Music: "Blast Through the Level".</p>
+<p class="hint">Tap to launch. Drag in any direction (arrow keys work too). Green bombs turn red, then fire a lime beam across the screen: move up or down out of it. Level 7, the finale, starts with a Moon Buggy auto-drive (tap to jump pits, frog aliens and tomatoes from cannons; land on frogs and tomatoes to bounce) and then a side-scrolling Moon Hop level: hold your finger ahead of Laika to run forward (or behind her to run back) and, without letting go, flick your finger up to jump. Jump again in mid-air as often as you like: her little booster keeps her floating. A quick tap also jumps, and Laika keeps her speed in the air (arrow keys and Space work too). Modes: Normal gives 5 lives that refill every level. Beat it to unlock Hard (3 lives, no refills). Beat Hard to unlock Cosmonaut (no power-ups, and the snack shop only sells dog biscuits for extra lives). Beat Cosmonaut for your Dog Legend score. Music: "Blast Through the Level".</p>
 
 </main>
 <script>
@@ -92,10 +92,10 @@ play(){want=true;const u=src;if(playing)return Promise.resolve();return load(u).
 pause(){want=false;if(playing){off=cur();stopNode();}},
 addEventListener(e,h){(L[e]||(L[e]=[])).push(h);},removeEventListener(e,h){const a=L[e];if(a){const i=a.indexOf(h);if(i>=0)a.splice(i,1);}}};})(),muteBtn=document.getElementById('mute');
 // One audio element for every track: phones only let an element play after a tap unlocked it, so tracks swap by src.
-let moonSkip=0,moonOn=false,wanted=false,muted=false,bossOn=false,bossSrc='',themeOn=false,themeHeard=false,jingleOn=false,alertOn=false,afterBoss=false;aud.volume=0.6;
-const LEVEL='music.mp3',THEME='laika_theme.mp3',JINGLE='level_clear.mp3',MOON='moon_level.mp3',ALERT='boss_alert.mp3',pos={};let cur=LEVEL;aud.src=LEVEL;
+let moonSkip=0,buggyOn=false,moonOn=false,wanted=false,muted=false,bossOn=false,bossSrc='',themeOn=false,themeHeard=false,jingleOn=false,alertOn=false,afterBoss=false;aud.volume=0.6;
+const LEVEL='music.mp3',THEME='laika_theme.mp3',JINGLE='level_clear.mp3',MOON='moon_level.mp3',BUGGY='arcade_afternoon.mp3',ALERT='boss_alert.mp3',pos={};let cur=LEVEL;aud.src=LEVEL;
 const BOSSMUS={0:'boss_hamster.mp3',1:'boss_monkey.mp3',6:'boss_puffer.mp3',7:'boss_final.mp3',8:'boss_bear.mp3',9:'boss_octopus.mp3'};
-function wantSrc(){return jingleOn?JINGLE:themeOn?THEME:(afterBoss?null:(wanted?(moonOn?MOON:(bossOn?(alertOn?ALERT:bossSrc):LEVEL)):null));}
+function wantSrc(){return jingleOn?JINGLE:themeOn?THEME:(afterBoss?null:(wanted?(moonOn?(buggyOn?BUGGY:MOON):(bossOn?(alertOn?ALERT:bossSrc):LEVEL)):null));}
 function applyMusic(){try{const w=wantSrc();if(!w||muted||document.hidden){aud.pause();return;}
 if(cur!==w){pos[cur]=aud.currentTime||0;cur=w;aud.src=w;aud.loop=(w!==JINGLE&&w!==ALERT);const t0=pos[w]||0;if(t0>0)aud.addEventListener('loadedmetadata',function f(){aud.removeEventListener('loadedmetadata',f);try{aud.currentTime=t0;}catch(e){}});}
 const p=aud.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
@@ -449,7 +449,7 @@ const P={x:60,y:200,w:22,h:30,vx:0,vy:0,face:1,ground:false,coy:0,buf:0,inv:0,an
 const keys={},touch={l:false,r:false,j:false};let jumpHeld=false,jumpPrev=false;
 function reset(){finDogs=[];flagH=0;build();lives=(typeof gameMode!='undefined'&&gameMode=='cosmo')?1:(typeof gameMode!='undefined'&&gameMode=='easy')?5:3;score=0;nbones=0;combo=0;cp=100;pop=[];parts=[];respawn(true);}
 function respawn(first){P.x=cp;P.y=GY-80;P.vx=P.vy=0;P.ground=false;P.inv=first?0.5:1.5;cam=Math.max(0,Math.min(LW-W,P.x-200));}
-function start(){reset();phase='land';landT=0;landed=false;since=0;musicOn(true,false);}
+function start(){buggyOn=false;reset();phase='land';landT=0;landed=false;since=0;musicOn(true,false);}
 function endLand(){phase='bintro';bInit();}
 function solids(){return segs.map(s=>({x:s[0],y:GY,w:s[1]-s[0],h:200}));}
 const SOL=solids();
@@ -624,19 +624,23 @@ for(let i=0;i<lives;i++){dot(W-24-i*26,22,9,'#D7A86E');dot(W-24-i*26-5,14,3,'#4E
 const pr=Math.min(1,P.x/goalX);g.fillStyle='rgba(255,255,255,0.25)';g.fillRect(W/2-100,14,200,5);g.fillStyle='#29b6f6';g.fillRect(W/2-100,14,200*pr,5);
 txt('LEVEL 3: MOON HOP',W/2,38,11,'rgba(255,255,255,0.7)');if(combo>1)txt('COMBO x'+combo,W/2,56,16,'#FFEB3B');}
 // ---------- moon buggy ----------
-const BGOAL=5725,BCX=150,BJV=430,BGR=1100,BSJ=700;const bsp=x=>230+80*Math.min(1,x/BGOAL);
-const BPITS=[[540,90],[890,100],[1790,105],[2215,110],[2655,115],[3770,115],[4235,120],[5185,120]];
-const BFROGS=[760,1150,2045,2495,3400,4065,5015],BSPR=[1280,2900,4485];
+const BGOAL=11000,BCX=150,BJV=430,BGR=1100,BSJ=700;const bsp=x=>230+80*Math.min(1,x/BGOAL);
+const BPITS=[[540,90],[890,100],[1790,105],[2215,110],[2655,115],[3770,115],[4235,120],[5185,120],[6550,120],[8250,125],[9500,130]];
+const BFROGS=[760,1150,2045,2495,3400,4065,5015,5550,7850,8480,10550],BSPR=[1280,2900,4485,6850,8950];
+const BCAN=[[6300,1],[7600,2],[8800,1],[9950,2]];let toms=[],cst=[];
 let BU={x:0,y:0,vy:0,inv:0,t:0,wh:0,dust:[],got:[],fall:0},bq=0,bsince=0;
-function bInit(){BU={x:0,y:0,vy:0,inv:0.5,t:0,wh:0,dust:[],got:[],fall:0,pops:[]};bq=0;bsince=0;bonesB=[];goldB=[];BSPR.forEach((sx,si)=>{const sp_=bsp(sx);for(const t_ of[0.2,0.4,0.6,0.8,1.0,1.15])goldB.push({x:sx+sp_*t_,h:BSJ*t_-550*t_*t_,got:false,heart:false});if(si==BSPR.length-1){const t_=BSJ/1100;goldB.push({x:sx+sp_*t_,h:BSJ*t_-550*t_*t_,got:false,heart:true});}});for(const p of BPITS){for(let i=0;i<5;i++)bonesB.push({x:p[0]+p[1]/2-52+i*26,h:30+46*Math.sin(Math.PI*(i+0.5)/5),got:false});}for(let x=420;x<4300;x+=380)for(let i=0;i<3;i++)if(!BPITS.some(p=>x+i*26>p[0]-70&&x+i*26<p[0]+p[1]+70)&&!BFROGS.some(f=>Math.abs(x+i*26-f)<110))bonesB.push({x:x+i*26,h:16,got:false});}
+function bInit(){buggyOn=true;applyMusic();BU={x:0,y:0,vy:0,inv:0.5,t:0,wh:0,dust:[],got:[],fall:0,pops:[],fd:BFROGS.map(()=>0),cmb:0};toms=[];cst=BCAN.map(()=>({n:0,t:0}));bq=0;bsince=0;bonesB=[];goldB=[];BSPR.forEach((sx,si)=>{const sp_=bsp(sx);for(const t_ of[0.2,0.4,0.6,0.8,1.0,1.15])goldB.push({x:sx+sp_*t_,h:BSJ*t_-550*t_*t_,got:false,heart:false});if(si==BSPR.length-1){const t_=BSJ/1100;goldB.push({x:sx+sp_*t_,h:BSJ*t_-550*t_*t_,got:false,heart:true});}});for(const p of BPITS){for(let i=0;i<5;i++)bonesB.push({x:p[0]+p[1]/2-52+i*26,h:30+46*Math.sin(Math.PI*(i+0.5)/5),got:false});}for(let x=420;x<BGOAL-700;x+=380)for(let i=0;i<3;i++)if(!BPITS.some(p=>x+i*26>p[0]-70&&x+i*26<p[0]+p[1]+70)&&!BFROGS.some(f=>Math.abs(x+i*26-f)<110)&&!BCAN.some(c=>x+i*26>c[0]-420&&x+i*26<c[0]+20))bonesB.push({x:x+i*26,h:16,got:false});}
 let bonesB=[],goldB=[];
 function frogPos(f){return f+(f-BU.x)*0.3;}
 function inPit(x){for(const p of BPITS)if(x>p[0]+10&&x<p[0]+p[1]-10)return p;return null;}
+function bSpawn(cx){toms.push({x:cx-14,h:150,vy:0,rot:0,dead:0});sfx.tink();}
+function bStomp(x,col){BU.vy=BJV*1.05;BU.cmb++;const pts=Math.min(BU.cmb,5)*100;score+=pts;sfx.boing();BU.pops.push({x:BU.x,y:BU.y+40,s:(BU.cmb>1?'COMBO x'+BU.cmb+' ':'')+'+'+pts,c:'#FFD54F',a:0});for(let i=0;i<12;i++)BU.dust.push({x:x,y:14,vx:(Math.random()-0.5)*220,vy:30+Math.random()*140,a:0,c:col});}
 function bHurt(kind){BU.inv=1.6;sfx.hurt();lives--;shake=0.25;if(lives<=0){phase='over';since=0;if(score>best)best=score;musicOn(false);return;}if(kind=='pit'){BU.x=Math.max(0,inPit(BU.x)?inPit(BU.x)[0]-140:BU.x-140);BU.y=0;BU.vy=0;BU.fall=0.35;}}
 function bUpdate(d){BU.t+=d;bsince+=d;
 if(phase=='bintro'){if(BU.t>3.2)beginBuggy();return;}
 if(phase=='bwin'){BU.x+=230*0.35*d;BU.wh+=d*10;if(BU.t>=2.6)endLandHop();return;}
 if(BU.fall>0)BU.fall-=d;
+
 bq=Math.max(0,bq-d);if(BU.inv>0)BU.inv-=d;
 const gnd=BU.y<=0.001&&BU.vy<=0;
 if(bq>0&&(gnd||BU.coy>0)){const sp_=BSPR.find(s_=>Math.abs(BU.x-s_)<22);if(sp_!=null){BU.vy=BSJ;BU.sup=sp_;score+=150;sfx.boing();BU.pops.push({x:BU.x,y:60,s:'PERFECT! +150',c:'#FFD54F',a:0});for(let i=0;i<14;i++)BU.dust.push({x:BU.x,y:4,vx:(Math.random()-0.5)*160,vy:40+Math.random()*120,a:0,c:'#FFD54F'});}else{BU.vy=BJV;sfx.jump();}BU.y=0.01;bq=0;BU.coy=0;}
@@ -647,13 +651,19 @@ const pit=inPit(BU.x);if(pit&&BU.y<=0){bHurt('pit');if(phase!='bplay')return;}
 BU.x+=bsp(BU.x)*d;BU.wh+=d*14;
 if(BU.y<=0&&(BU.dust.length<14)&&Math.floor(BU.t*18)!=Math.floor((BU.t-d)*18))BU.dust.push({x:BU.x-24,y:0,vx:-40-Math.random()*30,vy:20+Math.random()*30,a:0});
 for(let i=BU.dust.length-1;i>=0;i--){const p=BU.dust[i];p.a+=d;p.x+=p.vx*d;p.y+=p.vy*d;if(p.a>0.4)BU.dust.splice(i,1);}
-if(BU.inv<=0)for(const f of BFROGS){const fx=frogPos(f);if(Math.abs(fx-BU.x)<34&&BU.y<24){bHurt('frog');break;}}
+if(BU.y<=0)BU.cmb=0;
+for(let i=0;i<BFROGS.length;i++){if(BU.fd[i])continue;const fx=frogPos(BFROGS[i]);if(Math.abs(fx-BU.x)<34&&BU.y<34){if(BU.vy<0&&BU.y>=8){BU.fd[i]=0.001;bStomp(fx,'#66BB6A');}else if(BU.y<24&&BU.inv<=0){bHurt('frog');break;}}}
+for(let i=0;i<BCAN.length;i++){const c=cst[i],cx=BCAN[i][0];if(c.n==0&&BU.x>=cx-620){c.n=1;c.t=0;bSpawn(cx);}else if(c.n==1&&BCAN[i][1]==2){c.t+=d;if(c.t>=0.8){c.n=2;bSpawn(cx);}}}
+for(let i=toms.length-1;i>=0;i--){const t=toms[i];if(t.dead){t.dead+=d;if(t.dead>0.4)toms.splice(i,1);continue;}t.x-=190*d;t.rot-=d*8;if(t.h>13||t.vy>0){t.vy-=1100*d;t.h+=t.vy*d;if(t.h<=13){t.h=13;t.vy=0;}}
+if(t.x<BU.x-320){toms.splice(i,1);continue;}
+if(Math.abs(t.x-BU.x)<30&&BU.y<t.h+14&&BU.y+24>t.h-12){if(BU.vy<0&&BU.y>=t.h-8){t.dead=0.001;bStomp(t.x,'#EF5350');}else if(BU.inv<=0){bHurt('tomato');}}}
+for(let i=0;i<BU.fd.length;i++)if(BU.fd[i]>0){BU.fd[i]+=d;if(BU.fd[i]>0.5)BU.fd[i]=-1;}
 for(const b of bonesB)if(!b.got&&Math.abs(b.x-BU.x)<24&&Math.abs(b.h-(BU.y+14))<28){b.got=true;nbones++;score+=10;sfx.coin();}
 for(const b of goldB)if(!b.got&&Math.abs(b.x-BU.x)<(b.heart?32:26)&&Math.abs(b.h-(BU.y+14))<(b.heart?34:30)){b.got=true;if(b.heart){if(lives<5)lives++;score+=200;sfx.fanfare();BU.pops.push({x:BU.x,y:BU.y+50,s:'+1 LIFE!',c:'#FF8A80',a:0});}else{nbones++;score+=50;sfx.coin();BU.pops.push({x:BU.x,y:BU.y+40,s:'+50',c:'#FFD54F',a:0});}}
 for(let i=BU.pops.length-1;i>=0;i--){BU.pops[i].a+=d;if(BU.pops[i].a>1)BU.pops.splice(i,1);}
 if(phase=='bplay'&&BU.x>=BGOAL){phase='bwin';BU.t=0;sfx.fanfare();score+=300;}}
 function beginBuggy(){phase='bplay';BU.t=0;BU.inv=0.5;}
-function endLandHop(){phase='play';P.x=110;P.y=GY-P.h;P.vx=P.vy=0;P.ground=true;P.inv=0.5;P.face=1;}
+function endLandHop(){buggyOn=false;applyMusic();phase='play';P.x=110;P.y=GY-P.h;P.vx=P.vy=0;P.ground=true;P.inv=0.5;P.face=1;}
 function frogDraw(x,hop,f){g.save();g.translate(x,GY-hop);g.lineCap='round';const lg=Math.sin(BU.t*9+f)*3;
 g.strokeStyle='#2e7d32';g.lineWidth=4;g.beginPath();g.moveTo(-8,-8);g.lineTo(-13,-1+lg);g.moveTo(8,-8);g.lineTo(13,-1-lg);g.stroke();
 ell(0,-12,15,11,'#66BB6A');ell(0,-8,10,5,'#C5E1A5');
@@ -690,10 +700,12 @@ if(BGOAL>x0-60&&BGOAL<x1+60){g.fillStyle='#cfd8dc';g.fillRect(BGOAL-2,GY-90,4,90
 for(const b of bonesB){if(b.got||b.x<x0-20||b.x>x1+20)continue;g.save();g.translate(b.x,GY-b.h);g.rotate(0.5);rr(-9,-2.4,18,4.8,2.4,'#FFF8E1');dot(-9,-3,3,'#FFF8E1');dot(-9,3,3,'#FFF8E1');dot(9,-3,3,'#FFF8E1');dot(9,3,3,'#FFF8E1');g.restore();}
 for(const sx of BSPR){if(sx<x0-40||sx>x1+40)continue;const pul=0.5+0.5*Math.sin(BU.t*6);g.globalAlpha=0.25+0.25*pul;dot(sx,GY-6,26+6*pul,'#FFD54F');g.globalAlpha=1;rr(sx-17,GY-4,34,4,2,'#B0BEC5');g.strokeStyle='#ECEFF1';g.lineWidth=2.5;g.beginPath();g.moveTo(sx-12,GY-5);for(let i=0;i<5;i++)g.lineTo(sx+(i%2?12:-12),GY-5-(i+1)*3);g.stroke();rr(sx-16,GY-24,32,6,3,'#E53935');rr(sx-16,GY-24,32,2,1,'#FF8A80');g.globalAlpha=0.5+0.4*Math.sin(BU.t*9);txt('\u25B2',sx,GY-44-Math.abs(Math.sin(BU.t*5))*8,13,'#FFD54F');g.globalAlpha=1;}
 for(const b of goldB){if(b.got||b.x<x0-30||b.x>x1+30)continue;const tw=0.8+0.2*Math.sin(BU.t*10+b.x);if(b.heart){g.save();g.translate(b.x,GY-b.h);g.scale(1.5*tw,1.5*tw);g.fillStyle='#FF5252';g.beginPath();g.moveTo(0,6);g.bezierCurveTo(-12,-2,-8,-12,0,-6);g.bezierCurveTo(8,-12,12,-2,0,6);g.fill();g.restore();}else{g.save();g.translate(b.x,GY-b.h);g.rotate(0.5);g.globalAlpha=0.35;dot(0,0,15*tw,'#FFD54F');g.globalAlpha=1;rr(-9,-2.4,18,4.8,2.4,'#FFD54F');dot(-9,-3,3,'#FFD54F');dot(-9,3,3,'#FFD54F');dot(9,-3,3,'#FFD54F');dot(9,3,3,'#FFD54F');g.restore();}}
-for(let i=0;i<BFROGS.length;i++){const fx=frogPos(BFROGS[i]);if(fx>x0-40&&fx<x1+40)frogDraw(fx,Math.abs(Math.sin(BU.t*9+i))*9,i);}
+for(let i=0;i<BFROGS.length;i++){if(BU.fd[i]<0)continue;const fx=frogPos(BFROGS[i]);if(fx>x0-40&&fx<x1+40){if(BU.fd[i]>0){g.save();g.globalAlpha=Math.max(0,1-BU.fd[i]*2);g.translate(fx,GY);g.scale(1.5,0.3);g.translate(-fx,-GY);frogDraw(fx,0,i);g.restore();}else frogDraw(fx,Math.abs(Math.sin(BU.t*9+i))*9,i);}}
+for(let i=0;i<BCAN.length;i++){const cx=BCAN[i][0];if(cx<x0-60||cx>x1+60)continue;const fire=cst[i].n==0&&BU.x>cx-760;g.save();g.translate(cx,GY-150);rr(-3,10,6,140,2,'#546E7A');rr(-20,-12,40,26,8,fire&&Math.floor(BU.t*10)%2?'#FF7043':'#78909C');rr(-16,-8,32,8,4,'#B0BEC5');g.save();g.rotate(0.9);rr(-26,-9,34,18,5,'#455A64');ell(-26,0,4,9,'#212121');g.restore();dot(8,2,5,'#EF5350');g.restore();}
+for(const t of toms){if(t.x<x0-40||t.x>x1+40)continue;g.save();g.translate(t.x,GY-t.h);if(t.dead){g.translate(0,t.h-4);g.scale(1+t.dead*3,Math.max(0.1,0.4-t.dead));g.globalAlpha=Math.max(0,1-t.dead*2.5);g.translate(0,-0);}g.rotate(t.rot);dot(0,0,13,'#E53935');dot(-4,-5,4,'#FF8A80');g.fillStyle='#43A047';g.beginPath();g.moveTo(0,-13);g.lineTo(-7,-8);g.lineTo(-2,-9);g.lineTo(0,-5);g.lineTo(2,-9);g.lineTo(7,-8);g.closePath();g.fill();g.restore();}
 for(const p of BU.dust){g.globalAlpha=Math.max(0,0.7-p.a*1.8);dot(p.x,GY-p.y-2,(p.c?2:3)+p.a*(p.c?2:6),p.c||'#c9b6e8');}g.globalAlpha=1;
 g.restore();carDraw();for(const p of BU.pops){g.globalAlpha=Math.max(0,1-p.a);txt(p.s,BCX+8+(p.x-BU.x)*0,GY-p.y-p.a*30-40,18,p.c);}g.globalAlpha=1;bhud();
-if(phase=='bintro'){g.fillStyle='rgba(5,3,20,0.55)';g.fillRect(0,0,W,H);txt('MOON BUGGY',W/2,120,40,'#fff');txt('The buggy drives itself. Tap to jump!',W/2,152,17,'#80DEEA');txt('Hop the pits and the frog aliens.',W/2,176,15,'rgba(255,255,255,0.75)');txt('Jump right on a spring for a super bounce and bonuses!',W/2,200,15,'#FFD54F');if(BU.t>0.5)txt('Tap to start',W/2,250,19,'#29b6f6');}
+if(phase=='bintro'){g.fillStyle='rgba(5,3,20,0.55)';g.fillRect(0,0,W,H);txt('MOON BUGGY',W/2,120,40,'#fff');txt('The buggy drives itself. Tap to jump!',W/2,152,17,'#80DEEA');txt('Hop pits, frogs and tomatoes from the cannons.',W/2,176,15,'rgba(255,255,255,0.75)');txt('You can bounce off frogs and tomatoes. Chain them!',W/2,226,15,'#FF8A80');txt('Jump right on a spring for a super bounce and bonuses!',W/2,200,15,'#FFD54F');if(BU.t>0.5)txt('Tap to start',W/2,270,19,'#29b6f6');}
 else if(phase=='bplay'){if(BU.t<4)txt('TAP TO JUMP',W/2,H-18,14,'rgba(255,255,255,0.8)');else if(BU.x>BSPR[0]-300&&BU.x<BSPR[0]+10)txt('Jump right on the spring!',W/2,H-18,14,'#FFD54F');}
 else if(phase=='bwin'){g.globalAlpha=Math.min(1,BU.t/0.5);txt('BUGGY PARKED!',W/2,110,34,'#FFD54F');g.globalAlpha=1;}
 cv.setAttribute('aria-label','Laika Moon Buggy. Score '+score+', lives '+lives);}
@@ -723,7 +735,7 @@ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(
 for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>set(false));b.addEventListener('contextmenu',e=>e.preventDefault());}
 
 build();
-return {open(skip,cb){onDone=cb;on=true;start();if(skip==1)endLand();else if(skip==2)endLandHop();},update(d){update(Math.min(d,1/30));},draw,state:()=>phase,dbg:()=>({phase,x:BU.x,y:BU.y,lives,nb:nbones,inv:BU.inv}),tap:()=>tapEnd(),pits:BPITS,frogs:BFROGS,spr:BSPR,gold:()=>goldB.filter(b=>b.got).length};
+return {open(skip,cb){onDone=cb;on=true;start();if(skip==1)endLand();else if(skip==2)endLandHop();},update(d){update(Math.min(d,1/30));},draw,state:()=>phase,dbg:()=>({phase,x:BU.x,y:BU.y,lives,nb:nbones,inv:BU.inv}),tap:()=>tapEnd(),snap:()=>structuredClone({BU,bq,bsince,goldB,bonesB,toms,cst,lives,score,nbones,phase,shake}),rest:q=>{q=structuredClone(q);BU=q.BU;bq=q.bq;bsince=q.bsince;goldB=q.goldB;bonesB=q.bonesB;toms=q.toms;cst=q.cst;lives=q.lives;score=q.score;nbones=q.nbones;phase=q.phase;shake=q.shake;},cans:BCAN,pits:BPITS,frogs:BFROGS,spr:BSPR,gold:()=>goldB.filter(b=>b.got).length};
 
 })();
 function enterMoon(){phase='moon';moonOn=true;shopEl.style.display='none';document.getElementById('wrap').style.display='none';document.getElementById('moonbox').style.display='block';Moon.open(moonSkip,b=>{moonOn=false;document.getElementById('moonbox').style.display='none';document.getElementById('wrap').style.display='';score+=5000+b*50;runBones+=b*3;bonesBy[gameMode]=Math.max(bonesBy[gameMode]||0,runBones);pend=null;if(gameMode=='easy'&&!easyDone){easyDone=true;pend='normal';}else if(gameMode=='normal'&&beat<1){beat=1;pend='hard';}else if(gameMode=='hard'){if(beat<2)beat=2;pend='legend';}saveBeat();refreshModes();phase='win';since=0;if(score>best)best=score;musicOn(false);jingleMusic(false);afterBoss=false;themeMusic(true);});}
