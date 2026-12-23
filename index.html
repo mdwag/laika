@@ -182,7 +182,7 @@ else if(b.mode==4){b.scale=2;if(b.ring==1&&b.modeT>=0.65){spikeRing(b,14,v*0.8,M
 else if(b.mode==6){const k=Math.min(b.modeT/0.7,1);b.scale=1+0.7*k;b.spk=1;b.y=0.24;b.x+=(px-b.x)*Math.min(d*1.5,1);const n=Math.floor((b.modeT-0.7)/0.35);if(b.modeT>=0.7&&b.sv<=2&&n>=b.sv){b.sv++;const a=Math.atan2(px-b.x,pY()-b.y);for(let j=-2;j<=2;j++)if(j)spikeShot(b,a+j*0.2,v*1.3);b.spk=Math.max(0,1-b.sv/3);}if(b.sv>=3&&b.modeT>=1.8){b.spk=0;b.mode=7;b.modeT=0;}}
 else if(b.mode==7){const k=Math.min(b.modeT/0.8,1);b.scale=1.7-0.7*k;b.spk=k;if(k>=1){b.scale=1;b.spk=1;b.mode=0;b.modeT=0;b.fire=0.8;}}
 else{b.spk=Math.min(1,b.spk+d/0.7);const k=Math.min(b.modeT/0.7,1);b.scale=2-k;b.y=Math.max(0.24,b.y-0.55*d);if(k>=1&&b.y<=0.24){b.scale=1;b.mode=0;b.modeT=0;b.fire=0.8;}}}
-function catAtk(b,d,ph,v){b.fire-=d;b.alt-=d;b.bt-=d;const aim=()=>Math.atan2(px-b.x,pY()-b.y);
+function catAtk(b,d,ph,v){if(gameMode=='easy'){d*=0.5;v*=0.7;}b.fire-=d;b.alt-=d;b.bt-=d;const aim=()=>Math.atan2(px-b.x,pY()-b.y);
 if(ph==1){if(b.fire<=0){b.fire=0.95;const a=aim();for(let k=-1;k<=1;k++)bshot(b,a+k*0.14,v*1.15);}if(b.alt<=0){b.alt=0.5;for(const s of[-0.16,0.16])bl.push({x:b.x+s,y:b.y+0.05,vx:0,vy:v*1.2,p:false});}}
 else if(ph==2){if(b.fire<=0){b.fire=0.14;b.spin+=0.5;bshot(b,0.9*Math.sin(b.spin),v*0.9);}if(b.alt<=0){b.alt=1.4;const a=aim();for(let k=-2;k<=2;k++)bshot(b,a+k*0.18,v*1.1);}if(b.bt<=0){b.bt=4.2;spawnBombs(false);}}
 else{if(b.fire<=0){b.fire=0.11;b.spin+=0.5;bshot(b,0.9*Math.sin(b.spin),v*0.95);bshot(b,0.9*Math.sin(b.spin+Math.PI),v*0.95);}if(b.alt<=0){b.alt=1.0;const a=aim();for(let k=-3;k<=3;k++)bshot(b,a+k*0.17,v*1.15);}
@@ -196,7 +196,7 @@ else if(b.mode==2){b.y+=1.6*d;b.x+=(px-b.x)*Math.min(d*1.5,1);if(b.y>=diveY){b.y
 else if(b.mode==3){if(b.modeT>=0.25){b.mode=4;b.modeT=0;}}
 else{b.y=Math.max(0.24,b.y-0.7*d);if(b.y<=0.24){b.mode=0;b.modeT=0;}}}
 function segD(ax,ay,bx,by,cx,cy){const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1e-6;let u=((cx-ax)*dx+(cy-ay)*dy)/l2;u=Math.max(0,Math.min(1,u));return Math.hypot(cx-(ax+dx*u),cy-(ay+dy*u));}
-function updOcto(b,d,v,en_){b.modeT+=d;b.wheel+=d*3;const su=1.1+0.04*stage,ox=b.x,oy=b.y+0.05;
+function updOcto(b,d,v,en_){if(gameMode=='easy'){d*=0.7;v*=0.8;}b.modeT+=d;b.wheel+=d*3;const su=1.1+0.04*stage,ox=b.x,oy=b.y+0.05;
 if(b.mode==0){b.x=0.5+0.3*Math.sin(b.t*0.75*su);b.y=0.23+0.015*Math.sin(b.t*3);b.fire-=d;b.alt-=d;
 if(b.fire<=0){b.fire=1.5*en_;const a=Math.atan2(px-b.x,pY()-b.y);bshot(b,a-0.12,v*0.9);bshot(b,a+0.12,v*0.9);}
 if(b.alt<=0){b.ka=(b.ka+1)%3;b.modeT=0;b.arms=[];if(b.ka==2){b.mode=4;const n=stage>=7?4:3;for(let i=0;i<n;i++)b.arms.push({x1:b.x,y1:b.y,ext:0});b.sp=0;sfx.boom();}else if(b.ka==0){b.mode=1;const n=stage>=7?3:2;for(let i=0;i<n;i++)b.arms.push({o:(i-(n-1)/2)*0.24,tx:px,ty:pY(),ext:0.2,x1:b.x,y1:b.y,hd:false});}else{b.mode=3;b.inkd=false;}}}
@@ -267,7 +267,7 @@ if(!done)for(let i=0;i<en.length;i++){const e=en[i];if(vis(e)&&hitsP(e.x,e.y,ER*
 if(!done)for(const f of fl){if(f.warn<=0&&hitsP(f.x,f.y,FR*0.8)){killFl(f);hit();done=true;break;}}
 if(!done&&boss&&hitsP(boss.x,boss.y,BOSSR*0.7*boss.scale))hit();}
 if(phase!='play')return;
-if(!spawned){if(en.length==0&&banner<=0){if(wave<waves){wave++;spawnWave();}else{spawned=true;const kind=stage>=FINAL?7:ORDER[stage-1],hp=kind==7?190:40+12*stage;boss={kind,hp,max:hp,x:0.5,y:-0.25,t:0,fire:1.6,flash:0,spin:0,scale:kind==7?1.3:1,mode:0,modeT:0,ring:0,alt:1.5,bt:4,wheel:0,tx:0.5,clash:0,ka:0,hb:6,cough:0,pv:0,sv:0,spk:1,arms:[],inkd:false};warn=2;bossMusic(true,kind);}}return;}
+if(!spawned){if(en.length==0&&banner<=0){if(wave<waves){wave++;spawnWave();}else{spawned=true;const kind=stage>=FINAL?7:ORDER[stage-1],hp=kind==7?(gameMode=='easy'?100:190):(kind==9&&gameMode=='easy'?0.7:1)*(40+12*stage);boss={kind,hp,max:hp,x:0.5,y:-0.25,t:0,fire:1.6,flash:0,spin:0,scale:kind==7?1.3:1,mode:0,modeT:0,ring:0,alt:1.5,bt:4,wheel:0,tx:0.5,clash:0,ka:0,hb:6,cough:0,pv:0,sv:0,spk:1,arms:[],inkd:false};warn=2;bossMusic(true,kind);}}return;}
 if(!boss&&clr>=0){clr-=d;if(clr<=0){for(const c of cd){coins+=c.v;runBones+=c.v;}cd=[];bl=[];fl=[];bm=[];wv=[];clr=-1;twin=shield=rapid=false;
 if(stage>=FINAL)score+=5000;if(gameMode=='cosmo'){phase='play';musicOn(true,false);begin(stage+1);}else{phase='shop';musicOn(false);openShop();}}}}
 function openShop(){shopEl.innerHTML='';const info=document.createElement('p');info.style.cssText='margin:0 0 8px;font-size:13px;color:var(--mut);text-align:center';shopEl.appendChild(info);
